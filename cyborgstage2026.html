@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Cyborg Stage — Live Motion Capture &amp; Physical Theater Final Performances</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #293139;
+      --bg-mid: #323c46;
+      --bg-light: #3b4651;
+      --wire-bright: rgba(236, 242, 247, 0.92);
+      --wire-soft: rgba(214, 224, 232, 0.42);
+      --wire-faint: rgba(214, 224, 232, 0.16);
+      --glow-white: rgba(235, 246, 255, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: #293139;
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      color: #e9eff4;
+      background-color: #293139;
+      background-image:
+        radial-gradient(circle at 50% 34%, rgba(82, 98, 114, 0.36) 0%, rgba(44, 52, 60, 0.94) 60%, #242b32 100%);
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Subtle architectural blueprint background grid */
+    /* Subtle architectural blueprint background grid that vignettes out behind the center stage */
+    .blueprint-grid {
+      background-image:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(43, 51, 60, 0.94) 0%, rgba(41, 49, 57, 0.62) 48%, rgba(36, 43, 50, 0.08) 100%),
+        linear-gradient(to right, rgba(226, 234, 240, 0.048) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 234, 240, 0.048) 1px, transparent 1px),
+        radial-gradient(circle at 50% 42%, rgba(76, 90, 104, 0.32) 0%, rgba(44, 52, 60, 0.94) 60%, #242b32 100%);
+      background-size: 100% 100%, 36px 36px, 36px 36px, 100% 100%;
+    }
+
+    /* Wireframe panel styling */
+    .wire-panel {
+      background: rgba(38, 46, 54, 0.72);
+      border: 1px solid rgba(224, 234, 242, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+    }
+
+    .stage-shell {
+      background-color: rgba(41, 49, 57, 0.94);
+      background-image:
+        radial-gradient(ellipse 74% 68% at 50% 48%, rgba(62, 74, 86, 0.36) 0%, rgba(42, 50, 58, 0.9) 65%, rgba(36, 43, 50, 0.97) 100%);
+    }
+
+    .wire-panel:hover {
+      border-color: rgba(236, 244, 250, 0.55);
+    }
+
+    .perf-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .perf-card.is-active {
+      background: rgba(54, 66, 78, 0.9);
+      border-color: rgba(240, 247, 252, 0.85);
+      box-shadow: 0 0 24px rgba(225, 240, 255, 0.16), inset 0 0 18px rgba(225, 240, 255, 0.07);
+    }
+
+    /* Glowing bottom progress bar for 5-second auto-cycle */
+    .cycle-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(220, 232, 242, 0.12);
+    }
+
+    .cycle-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(210, 228, 245, 0.45), rgba(248, 252, 255, 0.98));
+      box-shadow: 0 0 10px rgba(235, 246, 255, 0.85);
+    }
+
+    /* Unobtrusive top-right venue controls */
+    .venue-controls {
+      opacity: 0.38;
+      transition: opacity 0.25s ease;
+    }
+
+    .venue-controls:hover,
+    .venue-controls:focus-within {
+      opacity: 1;
+    }
+
+    /* Kiosk / Stage Focus mode */
+    body.kiosk-mode header .header-meta-hide,
+    body.kiosk-mode footer {
+      display: none !important;
+    }
+
+    body.kiosk-mode .stage-shell {
+      height: 68vh;
+      min-height: 400px;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .live-dot {
+      animation: pulseDot 2.1s ease-in-out infinite;
+    }
+
+    @keyframes blinkActive {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.18; }
+    }
+
+    .blink-active {
+      animation: blinkActive 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="blueprint-grid flex flex-col justify-between selection:bg-slate-300 selection:text-slate-900">
+
+  <!-- Top Event Header -->
+  <br><br>
+  <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 pb-2">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Left Title Block -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-slate-300/40 bg-slate-800/60 font-mono-tech text-[10px] sm:text-xs tracking-widest uppercase text-slate-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-100 live-dot"></span>
+            WED DEC 16, 2026
+          </span>
+          <span class="header-meta-hide hidden sm:inline-block font-mono-tech text-[11px] tracking-wider text-slate-300/75">
+            FINAL PERFORMANCES
+          </span>
+        </div>
+        <h1 class="mt-1.5 text-xl sm:text-3xl font-semibold tracking-tight text-slate-100 leading-tight">
+          THE CYBORG STAGE <span class="font-normal text-slate-300/80 text-base sm:text-xl">// LIVE MOCAP &amp; PHYSICAL THEATER</span>
+        </h1>
+      </div>
+
+      <!-- Right Clock & Unobtrusive Venue Display Controls -->
+      <div class="flex items-center gap-0 sm:gap-0">
+        <div class="px-0 py-0 rounded-lg border border-slate-300/25 bg-slate-800/50 font-mono-tech text-xs sm:text-sm text-slate-200 tracking-wider" style="visibility: hidden;">
+          <span id="liveClock" style="visibility: hidden;">--:--:--</span>
+        </div>
+
+        <div class="venue-controls flex items-center gap-1.5">
+          <button
+            id="btnAutoCycle"
+            type="button"
+            title="Toggle 5-second automatic group rotation"
+            class="px-0 py-0 rounded-lg border border-slate-300/40 bg-slate-800/75 hover:bg-slate-700/80 font-mono-tech text-[11px] tracking-wider text-slate-100 transition"
+          >
+            <!-- AUTO: ON -->
+          </button>
+          <button
+            id="btnKiosk"
+            type="button"
+            title="Toggle Stage Focus / Kiosk Mode"
+            class="px-0 py-0 rounded-lg border border-slate-300/40 bg-slate-800/75 hover:bg-slate-700/80 font-mono-tech text-[11px] tracking-wider text-slate-100 transition"
+          >
+            <!-- KIOSK -->
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Virtual Production Stage Canvas & Telemetry HUD -->
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center gap-4 py-2">
+    <section
+      class="stage-shell relative w-full h-[46vh] sm:h-[52vh] min-h-[310px] max-h-[600px] rounded-2xl wire-panel overflow-hidden shadow-2xl"
+      aria-label="Interactive Virtual Production Stage"
+    >
+      <!-- Responsive Wireframe Canvas -->
+      <canvas id="stageCanvas" class="block w-full h-full"></canvas>
+
+      <!-- Top-Left Viewport HUD -->
+      <div class="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap items-center gap-2 font-mono-tech text-[10px] sm:text-xs text-slate-200/85">
+        <span class="px-2 py-0.5 rounded bg-slate-900/65 border border-slate-300/30">OPTITRACK: 41 MARKERS</span>
+        <span id="hudLiveLinkTag" class="px-2 py-0.5 rounded bg-slate-900/65 border border-slate-300/30">LiveLink: <span class="blink-active text-white">Active</span></span>
+      </div>
+
+      <!-- Top-Right Telemetry Readout -->
+      <div class="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 hidden md:flex items-center gap-2 font-mono-tech text-[11px] text-slate-200/80">
+        <span id="hudCamCoords" class="px-2 py-0.5 rounded bg-slate-900/65 border border-slate-300/25">CAM: X 0.00 / Y 1.65 / Z 4.20</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900/65 border border-slate-300/25">60 FPS // 240hz</span>
+      </div>
+
+      <!-- Bottom-Center Active Performance Banner Overlay -->
+      <div class="pointer-events-none absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex flex-wrap items-end justify-between gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-300/30 backdrop-blur-sm">
+          <div class="font-mono-tech text-[10px] tracking-widest uppercase text-slate-300/80">
+            NOW PREVIEWING // <span id="stageTimeTag">5:10 PM</span>
+          </div>
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <span id="stageTitleTag" class="text-sm sm:text-base font-semibold text-white">Keep Maddy Tucked Away</span>
+            <span id="stageCastTag" class="text-xs text-slate-300/90">Ivan, Shentong, William, Jesse, Emily</span>
+          </div>
+        </div>
+        <div class="hidden sm:block px-2.5 py-1 rounded-lg bg-slate-900/60 border border-slate-300/20 font-mono-tech text-[10px] text-slate-300/80 tracking-wider">
+          MOTION CAPTURE // VIRTUAL PRODUCTION STAGE
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Group Performance Schedule Grid -->
+    <section aria-label="Performance Schedule" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Card 1 -->
+      <button
+        type="button"
+        data-index="0"
+        class="perf-card wire-panel is-active text-left rounded-xl p-3.5 sm:p-4 focus:outline-none focus:ring-2 focus:ring-slate-200/70"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono-tech text-xs sm:text-sm font-semibold tracking-wider text-slate-100">5:10 PM</span>
+          <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full border border-slate-300/30 text-slate-300">GRP 01</span>
+        </div>
+        <h2 class="mt-1.5 text-base sm:text-lg font-semibold text-white leading-snug">Keep Maddy Tucked Away</h2>
+        <p class="mt-0.5 text-xs sm:text-sm text-slate-300/85 leading-relaxed">Ivan, Shentong, William, Jesse, Emily</p>
+        <div class="cycle-progress-track"><div class="cycle-progress-fill"></div></div>
+      </button>
+
+      <!-- Card 2 -->
+      <button
+        type="button"
+        data-index="1"
+        class="perf-card wire-panel text-left rounded-xl p-3.5 sm:p-4 focus:outline-none focus:ring-2 focus:ring-slate-200/70"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono-tech text-xs sm:text-sm font-semibold tracking-wider text-slate-100">5:45 PM</span>
+          <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full border border-slate-300/30 text-slate-300">GRP 02</span>
+        </div>
+        <h2 class="mt-1.5 text-base sm:text-lg font-semibold text-white leading-snug">err or?</h2>
+        <p class="mt-0.5 text-xs sm:text-sm text-slate-300/85 leading-relaxed">Jas, Sienna, Lecheng, Luke, Edward</p>
+        <div class="cycle-progress-track"><div class="cycle-progress-fill"></div></div>
+      </button>
+
+      <!-- Card 3 -->
+      <button
+        type="button"
+        data-index="2"
+        class="perf-card wire-panel text-left rounded-xl p-3.5 sm:p-4 focus:outline-none focus:ring-2 focus:ring-slate-200/70"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono-tech text-xs sm:text-sm font-semibold tracking-wider text-slate-100">6:20 PM</span>
+          <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full border border-slate-300/30 text-slate-300">GRP 03</span>
+        </div>
+        <h2 class="mt-1.5 text-base sm:text-lg font-semibold text-white leading-snug">The Cosmic Sandbox</h2>
+        <p class="mt-0.5 text-xs sm:text-sm text-slate-300/85 leading-relaxed">Alda, Syd, Davis, Qinyu, Bokun</p>
+        <div class="cycle-progress-track"><div class="cycle-progress-fill"></div></div>
+      </button>
+
+      <!-- Card 4 -->
+      <button
+        type="button"
+        data-index="3"
+        class="perf-card wire-panel text-left rounded-xl p-3.5 sm:p-4 focus:outline-none focus:ring-2 focus:ring-slate-200/70"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono-tech text-xs sm:text-sm font-semibold tracking-wider text-slate-100">6:55 PM</span>
+          <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full border border-slate-300/30 text-slate-300">GRP 04</span>
+        </div>
+        <h2 class="mt-1.5 text-base sm:text-lg font-semibold text-white leading-snug">One Remains</h2>
+        <p class="mt-0.5 text-xs sm:text-sm text-slate-300/85 leading-relaxed">Anantak, Brianna, Dani, Joey, Kimi</p>
+        <div class="cycle-progress-track"><div class="cycle-progress-fill"></div></div>
+      </button>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] sm:text-xs text-slate-300/65">
+    <span>THE CYBORG STAGE // LIVE MOTION CAPTURE &amp; PHYSICAL THEATER</span>
+    <span>WEDNESDAY, DECEMBER 16, 2026  </span>
+  </footer>
+<br><br>
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. PERFORMANCE PROGRAM DATA & STATE
+      // =========================================================================
+      const PERFORMANCES = [
+        {
+          id: 0,
+          time: '5:10 PM',
+          title: 'Keep Maddy Tucked Away',
+          cast: 'Ivan, Shentong, William, Jesse, Emily',
+          sceneTag: 'ORGANIC-CHAMBER',
+          jibPitchOffset: -0.01,
+          pulseSpeed: 1.25,
+          targets: { cosmic: 0, maddy: 1, oneRemains: 0 }
+        },
+        {
+          id: 1,
+          time: '5:45 PM',
+          title: 'err or?',
+          cast: 'Jas, Sienna, Lecheng, Luke, Edward',
+          sceneTag: 'LATTICE-PAVILION',
+          jibPitchOffset: -0.04,
+          pulseSpeed: 1.5,
+          targets: { cosmic: 0, maddy: 0, oneRemains: 0 }
+        },
+        {
+          id: 2,
+          time: '6:20 PM',
+          title: 'The Cosmic Sandbox',
+          cast: 'Alda, Syd, Davis, Qinyu, Bokun',
+          sceneTag: 'COSMIC-SANDBOX',
+          jibPitchOffset: 0.05,
+          pulseSpeed: 1.9,
+          targets: { cosmic: 1, maddy: 0, oneRemains: 0 }
+        },
+        {
+          id: 3,
+          time: '6:55 PM',
+          title: 'One Remains',
+          cast: 'Anantak, Brianna, Dani, Joey, Kimi',
+          sceneTag: 'ARCANE-PORTAL',
+          jibPitchOffset: 0.07,
+          pulseSpeed: 2.35,
+          targets: { cosmic: 0, maddy: 0, oneRemains: 1 }
+        }
+      ];
+
+      const CYCLE_DURATION_MS = 5000;
+      let activeIndex = 0;
+      let autoCycleEnabled = true;
+      let cycleElapsedMs = 0;
+
+      // Smoothly interpolated stage state parameters
+      const stageParams = {
+        cosmicBlend: 0,
+        maddyBlend: 1,
+        oneRemainsBlend: 0,
+        jibPitchOffset: PERFORMANCES[0].jibPitchOffset,
+        pulseSpeed: PERFORMANCES[0].pulseSpeed
+      };
+
+      // Pointer & ambient parallax tracking
+      const pointer = {
+        targetX: 0,
+        targetY: 0,
+        currentX: 0,
+        currentY: 0,
+        lastMoveTime: 0
+      };
+
+      // DOM References
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      const cards = Array.from(document.querySelectorAll('.perf-card'));
+      const progressFills = cards.map((c) => c.querySelector('.cycle-progress-fill'));
+      const hudCamCoords = document.getElementById('hudCamCoords');
+      const stageTimeTag = document.getElementById('stageTimeTag');
+      const stageTitleTag = document.getElementById('stageTitleTag');
+      const stageCastTag = document.getElementById('stageCastTag');
+      const liveClockEl = document.getElementById('liveClock');
+      const btnAutoCycle = document.getElementById('btnAutoCycle');
+      const btnKiosk = document.getElementById('btnKiosk');
+
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // =========================================================================
+      // 2. UTILITY & UI CONTROLLERS
+      // =========================================================================
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function setWireStyle(alpha = 0.85, lineWidth = 1.2) {
+        ctx.strokeStyle = `rgba(234, 241, 247, ${alpha})`;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      function selectPerformance(index) {
+        activeIndex = ((index % PERFORMANCES.length) + PERFORMANCES.length) % PERFORMANCES.length;
+        cycleElapsedMs = 0;
+
+        const perf = PERFORMANCES[activeIndex];
+        stageTimeTag.textContent = perf.time;
+        stageTitleTag.textContent = perf.title;
+        stageCastTag.textContent = perf.cast;
+
+        cards.forEach((card, i) => {
+          const isActive = i === activeIndex;
+          card.classList.toggle('is-active', isActive);
+          card.setAttribute('aria-pressed', String(isActive));
+          if (!isActive) {
+            progressFills[i].style.width = '0%';
+          }
+        });
+      }
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.index);
+          selectPerformance(idx);
+        });
+      });
+
+      btnAutoCycle.addEventListener('click', () => {
+        autoCycleEnabled = !autoCycleEnabled;
+        btnAutoCycle.textContent = autoCycleEnabled ? 'AUTO: ON' : 'AUTO: OFF';
+        if (!autoCycleEnabled) {
+          progressFills[activeIndex].style.width = '100%';
+        } else {
+          cycleElapsedMs = 0;
+        }
+      });
+
+      btnKiosk.addEventListener('click', () => {
+        const isKiosk = document.body.classList.toggle('kiosk-mode');
+        btnKiosk.textContent = isKiosk ? 'EXIT KIOSK' : 'KIOSK';
+        if (isKiosk && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!isKiosk && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        setTimeout(resizeCanvas, 60);
+      });
+
+      function updateClock() {
+        const now = new Date();
+        liveClockEl.textContent = now.toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Pointer parallax listeners
+      window.addEventListener('mousemove', (e) => {
+        const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+        pointer.targetX = Math.max(-1, Math.min(1, nx));
+        pointer.targetY = Math.max(-1, Math.min(1, ny));
+        pointer.lastMoveTime = performance.now();
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const touch = e.touches[0];
+        const nx = (touch.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        const ny = (touch.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+        pointer.targetX = Math.max(-1, Math.min(1, nx));
+        pointer.targetY = Math.max(-1, Math.min(1, ny));
+        pointer.lastMoveTime = performance.now();
+      }, { passive: true });
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(300, rect.width);
+        height = Math.max(240, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // =========================================================================
+      // 3. UNREAL-STYLE "U" EMBLEM VECTOR GRAPHIC
+      // =========================================================================
+      function drawUEmblem(x, y, size) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(38, 46, 54, 0.92)';
+        ctx.fillRect(x, y, size, size);
+        setWireStyle(0.84, 1.15);
+        ctx.strokeRect(x, y, size, size);
+
+        const cx = x + size * 0.5;
+        const cy = y + size * 0.5;
+        const r = size * 0.37;
+        ctx.fillStyle = 'rgba(22, 27, 33, 0.98)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        setWireStyle(0.82, 1.05);
+        ctx.stroke();
+
+        // Gothic Unreal Engine-inspired "U" silhouette
+        ctx.save();
+        ctx.translate(cx, cy);
+        const s = r * 0.0175;
+        ctx.scale(s, s);
+        ctx.beginPath();
+        // Far-left curved blade tip sweeping up to top-left crest
+        ctx.moveTo(-42, 4);
+        ctx.bezierCurveTo(-44, -22, -26, -40, -5, -43);
+        // Tight crescent notch into inner-left vertical stem
+        ctx.bezierCurveTo(-16, -32, -16, -22, -9, -21);
+        ctx.lineTo(-9, 17);
+        // Bold inner U-trough rising into right vertical stem
+        ctx.bezierCurveTo(-2, 20, 6, 17, 10, 10);
+        ctx.lineTo(10, -15);
+        // Small sharp inward beak at top of right stem
+        ctx.bezierCurveTo(10, -21, 5, -23, 2, -24);
+        // Concave sweep up to sharp upper-right horn
+        ctx.bezierCurveTo(14, -26, 25, -33, 35, -39);
+        // Outer-right stem curve down to upturned lower-right spur
+        ctx.bezierCurveTo(25, -24, 23, -13, 23, 12);
+        ctx.bezierCurveTo(23, 20, 32, 18, 41, 9);
+        // Lower-right sweep into crisp bottom V-notch
+        ctx.bezierCurveTo(36, 26, 25, 35, 12, 37);
+        ctx.lineTo(7, 28);
+        ctx.lineTo(-2, 40);
+        // Lower-left sweep to sharp serif point
+        ctx.bezierCurveTo(-18, 40, -30, 32, -36, 21);
+        ctx.bezierCurveTo(-28, 21, -25, 17, -25, 11);
+        ctx.lineTo(-25, -8);
+        // Tight underside arch of left blade back to tip
+        ctx.bezierCurveTo(-25, -18, -36, -13, -42, 4);
+        ctx.closePath();
+
+        ctx.fillStyle = 'rgba(244, 248, 252, 0.97)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. GROUP 1 SCENE: ORGANIC WIREFRAME LATTICE PAVILION (err or?)
+      //    Faithful to reference: sweeping woven buttress piers, vaulted portals,
+      //    dense triangulated truss webbing, dappled ground shadows & clearing.
+      // =========================================================================
+      function drawOrganicLatticePavilion(leftX, rightX, topY, botY, horizonY, vpX, scale, t, gridScroll) {
+        const volW = rightX - leftX;
+        const groundH = botY - horizonY;
+        const skyH = horizonY - topY;
+        const sway = Math.sin(t * 0.6) * 2.5 * scale;
+
+        // 1. Calm horizon & subtle sea/plane ripples
+        setWireStyle(0.32, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(leftX, horizonY);
+        ctx.lineTo(rightX, horizonY);
+        ctx.stroke();
+
+        // Dappled ground lattice-shadow ripples
+        for (let i = 1; i <= 14; i++) {
+          const frac = ((i + (gridScroll % 1)) / 15);
+          const y = horizonY + Math.pow(frac, 1.8) * groundH;
+          setWireStyle(0.14 + frac * 0.24, 0.75);
+          ctx.beginPath();
+          for (let sx = 0; sx <= 34; sx++) {
+            const u = sx / 34;
+            const x = leftX + u * volW;
+            const wave = Math.sin(u * 24 + t * 0.7 + i * 1.4) * 1.6 * scale * frac;
+            if (sx === 0) ctx.moveTo(x, y + wave);
+            else ctx.lineTo(x, y + wave);
+          }
+          ctx.stroke();
+        }
+
+        // Cross-hatching lattice shadow web on foreground floor
+        setWireStyle(0.14, 0.7);
+        ctx.beginPath();
+        for (let r = -10; r <= 10; r++) {
+          ctx.moveTo(vpX + r * 20 * scale, horizonY);
+          ctx.lineTo(vpX + r * 95 * scale, botY);
+        }
+        ctx.stroke();
+
+        // Bright right-center elliptical clearing on floor
+        const poolX = leftX + volW * 0.65;
+        const poolY = horizonY + groundH * 0.34;
+        ctx.save();
+        ctx.fillStyle = 'rgba(232, 243, 252, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(poolX, poolY, 58 * scale, 11 * scale, -0.04, 0, Math.PI * 2);
+        ctx.fill();
+        setWireStyle(0.55, 0.95);
+        ctx.stroke();
+        ctx.restore();
+
+        // Helper to draw a densely cross-braced organic lattice arch span
+        function drawLatticeSpan(x0Frac, x1Frac, baseYFrac, peakYFrac, thickness, ribs, alphaScale) {
+          const ax0 = leftX + volW * x0Frac;
+          const ax1 = leftX + volW * x1Frac;
+          const baseY = horizonY + groundH * baseYFrac;
+          const peakY = topY + skyH * peakYFrac + sway * alphaScale;
+          const thick = thickness * scale;
+
+          const topPts = [];
+          const midPts = [];
+          const botPts = [];
+
+          for (let i = 0; i <= ribs; i++) {
+            const u = i / ribs;
+            const x = lerp(ax0, ax1, u);
+            const archCurve = Math.pow(Math.sin(u * Math.PI), 0.78);
+            const rootFlare = Math.pow(1 - archCurve, 2.4) * 34 * scale;
+
+            const yTop = baseY - archCurve * (baseY - peakY) - thick * (0.85 + 0.35 * (1 - archCurve));
+            const yBot = baseY - archCurve * (baseY - peakY - thick * 0.65);
+            const yMid = (yTop + yBot) * 0.5;
+
+            const xTop = x + (u < 0.5 ? -rootFlare * 0.75 : rootFlare * 0.75);
+            const xBot = x + (u < 0.5 ? rootFlare * 0.28 : -rootFlare * 0.28);
+            const xMid = (xTop + xBot) * 0.5;
+
+            topPts.push({ x: xTop, y: yTop });
+            midPts.push({ x: xMid, y: yMid });
+            botPts.push({ x: xBot, y: yBot });
+          }
+
+          // Outer & inner silhouettes
+          setWireStyle(0.76 * alphaScale, 1.15);
+          ctx.beginPath();
+          topPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
+
+          setWireStyle(0.68 * alphaScale, 1.05);
+          ctx.beginPath();
+          botPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
+
+          // Dense multi-tier triangulated lattice struts
+          setWireStyle(0.42 * alphaScale, 0.72);
+          ctx.beginPath();
+          for (let i = 0; i < ribs; i++) {
+            const t0 = topPts[i], t1 = topPts[i + 1];
+            const m0 = midPts[i], m1 = midPts[i + 1];
+            const b0 = botPts[i], b1 = botPts[i + 1];
+            // Upper lattice band
+            ctx.moveTo(t0.x, t0.y); ctx.lineTo(m0.x, m0.y);
+            ctx.moveTo(t0.x, t0.y); ctx.lineTo(m1.x, m1.y);
+            ctx.moveTo(m0.x, m0.y); ctx.lineTo(t1.x, t1.y);
+            // Lower lattice band
+            ctx.moveTo(m0.x, m0.y); ctx.lineTo(b0.x, b0.y);
+            ctx.moveTo(m0.x, m0.y); ctx.lineTo(b1.x, b1.y);
+            ctx.moveTo(b0.x, b0.y); ctx.lineTo(m1.x, m1.y);
+            // Mid chord
+            ctx.moveTo(m0.x, m0.y); ctx.lineTo(m1.x, m1.y);
+          }
+          ctx.stroke();
+        }
+
+        // Recessed background nave arches
+        drawLatticeSpan(0.32, 0.62, 0.14, 0.24, 24, 18, 0.65);
+        drawLatticeSpan(0.46, 0.74, 0.16, 0.30, 20, 16, 0.72);
+        // Dramatic foreground sweeping cathedral-like piers & portals (matching reference)
+        drawLatticeSpan(-0.04, 0.44, 0.36, -0.06, 40, 22, 1.0);
+        drawLatticeSpan(0.58, 1.06, 0.34, -0.04, 42, 22, 1.0);
+
+        // Tall flared left & right foreground root columns
+        function drawButtressPier(uCenter, topSpread, botSpread, alphaScale) {
+          const cxPier = leftX + volW * uCenter;
+          const yTop = topY - 8 * scale;
+          const yBot = horizonY + groundH * 0.44;
+          const rows = 12;
+          const cols = 4;
+          const grid = [];
+
+          for (let r = 0; r <= rows; r++) {
+            const v = r / rows;
+            const y = lerp(yTop, yBot, v);
+            const halfW = lerp(topSpread, botSpread, Math.pow(v, 1.55)) * scale;
+            const rowPts = [];
+            for (let c = 0; c <= cols; c++) {
+              const u = c / cols;
+              const x = cxPier + (u - 0.5) * 2 * halfW + Math.sin(v * 5 + c) * 2.5 * scale;
+              rowPts.push({ x, y });
+            }
+            grid.push(rowPts);
+          }
+
+          setWireStyle(0.46 * alphaScale, 0.78);
+          ctx.beginPath();
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const p00 = grid[r][c], p01 = grid[r][c + 1];
+              const p10 = grid[r + 1][c], p11 = grid[r + 1][c + 1];
+              ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y);
+              ctx.moveTo(p00.x, p00.y); ctx.lineTo(p01.x, p01.y);
+              ctx.moveTo(p00.x, p00.y); ctx.lineTo(p11.x, p11.y);
+              ctx.moveTo(p01.x, p01.y); ctx.lineTo(p10.x, p10.y);
+            }
+          }
+          ctx.stroke();
+        }
+
+        drawButtressPier(0.08, 30, 74, 0.95);
+        drawButtressPier(0.84, 24, 62, 0.92);
+
+        // Distant silhouette figure standing beneath center vault
+        const figX = leftX + volW * 0.52;
+        const figY = horizonY + groundH * 0.28;
+        setWireStyle(0.88, 1.25);
+        ctx.beginPath();
+        ctx.arc(figX, figY - 14 * scale, 2.3 * scale, 0, Math.PI * 2);
+        ctx.moveTo(figX, figY - 11.5 * scale);
+        ctx.lineTo(figX, figY - 4 * scale);
+        ctx.moveTo(figX - 3 * scale, figY - 9 * scale);
+        ctx.lineTo(figX + 3 * scale, figY - 9 * scale);
+        ctx.moveTo(figX, figY - 4 * scale);
+        ctx.lineTo(figX - 2.2 * scale, figY);
+        ctx.moveTo(figX, figY - 4 * scale);
+        ctx.lineTo(figX + 2.2 * scale, figY);
+        ctx.stroke();
+      }
+
+      // =========================================================================
+      // 5. GROUP 2 SCENE: THE COSMIC SANDBOX (Colossal Puppeteer & Low-Poly Peaks)
+      // =========================================================================
+      function drawCosmicSandboxScene(leftX, rightX, topY, botY, horizonY, vpX, scale, t) {
+        const volW = rightX - leftX;
+        const groundH = botY - horizonY;
+        const skyH = horizonY - topY;
+
+        // 1. Drifting wireframe cloud banks
+        setWireStyle(0.24, 0.85);
+        for (let c = 0; c < 5; c++) {
+          const drift = ((t * 8 + c * 125) % (volW + 140 * scale)) - 70 * scale;
+          const cx = leftX + drift;
+          const cy = topY + (22 + (c % 3) * 20) * scale;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 44 * scale, 9 * scale, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 24 * scale, cy - 4 * scale, 30 * scale, 7 * scale, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 2. Colossal Puppeteer Avatar towering behind the mountain ridge
+        const pupX = leftX + volW * 0.59;
+        const pupHeadY = topY + skyH * 0.24 + Math.sin(t * 0.9) * 3 * scale;
+        const armWave = Math.sin(t * 1.15) * 9 * scale;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(34, 41, 49, 0.95)';
+        setWireStyle(0.86, 1.3);
+
+        // Head & visor band
+        ctx.beginPath();
+        ctx.ellipse(pupX, pupHeadY, 16 * scale, 21 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        setWireStyle(0.95, 1.45);
+        ctx.beginPath();
+        ctx.moveTo(pupX - 15 * scale, pupHeadY - 4 * scale);
+        ctx.quadraticCurveTo(pupX, pupHeadY - 10 * scale, pupX + 15 * scale, pupHeadY - 4 * scale);
+        ctx.stroke();
+
+        // Neck & upper shoulders
+        setWireStyle(0.8, 1.25);
+        ctx.beginPath();
+        ctx.moveTo(pupX - 8 * scale, pupHeadY + 19 * scale);
+        ctx.lineTo(pupX - 12 * scale, pupHeadY + 34 * scale);
+        ctx.lineTo(pupX - 60 * scale, pupHeadY + 52 * scale);
+        ctx.lineTo(pupX + 60 * scale, pupHeadY + 52 * scale);
+        ctx.lineTo(pupX + 12 * scale, pupHeadY + 34 * scale);
+        ctx.lineTo(pupX + 8 * scale, pupHeadY + 19 * scale);
+        ctx.fill();
+        ctx.stroke();
+
+        // Wide outstretched puppeteer arms with splayed hands
+        const lHandX = pupX - 160 * scale;
+        const lHandY = pupHeadY + 16 * scale + armWave;
+        const rHandX = pupX + 152 * scale;
+        const rHandY = pupHeadY + 14 * scale - armWave;
+
+        ctx.beginPath();
+        // Left arm
+        ctx.moveTo(pupX - 42 * scale, pupHeadY + 46 * scale);
+        ctx.lineTo(pupX - 98 * scale, pupHeadY + 48 * scale + armWave * 0.4);
+        ctx.lineTo(lHandX, lHandY);
+        ctx.lineTo(lHandX + 5 * scale, lHandY + 12 * scale);
+        ctx.lineTo(pupX - 98 * scale, pupHeadY + 62 * scale + armWave * 0.4);
+        ctx.lineTo(pupX - 38 * scale, pupHeadY + 66 * scale);
+        // Right arm
+        ctx.moveTo(pupX + 42 * scale, pupHeadY + 46 * scale);
+        ctx.lineTo(pupX + 96 * scale, pupHeadY + 48 * scale - armWave * 0.4);
+        ctx.lineTo(rHandX, rHandY);
+        ctx.lineTo(rHandX - 5 * scale, rHandY + 12 * scale);
+        ctx.lineTo(pupX + 96 * scale, pupHeadY + 62 * scale - armWave * 0.4);
+        ctx.lineTo(pupX + 38 * scale, pupHeadY + 66 * scale);
+        ctx.fill();
+        ctx.stroke();
+
+        // Splayed puppeteer fingers
+        setWireStyle(0.75, 1.0);
+        for (let f = -2; f <= 2; f++) {
+          ctx.beginPath();
+          ctx.moveTo(lHandX, lHandY + 5 * scale);
+          ctx.lineTo(lHandX - (11 - Math.abs(f) * 2) * scale, lHandY + (f * 4 - 2) * scale);
+          ctx.moveTo(rHandX, rHandY + 5 * scale);
+          ctx.lineTo(rHandX + (11 - Math.abs(f) * 2) * scale, rHandY + (f * 4 - 2) * scale);
+          ctx.stroke();
+        }
+
+        // Mocap suit seam stripes along arms
+        setWireStyle(0.55, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(pupX - 42 * scale, pupHeadY + 53 * scale);
+        ctx.lineTo(pupX - 98 * scale, pupHeadY + 55 * scale + armWave * 0.4);
+        ctx.lineTo(lHandX + 3 * scale, lHandY + 6 * scale);
+        ctx.moveTo(pupX + 42 * scale, pupHeadY + 53 * scale);
+        ctx.lineTo(pupX + 96 * scale, pupHeadY + 55 * scale - armWave * 0.4);
+        ctx.lineTo(rHandX - 3 * scale, rHandY + 6 * scale);
+        ctx.stroke();
+
+        // Subtle marionette control lines descending from hands
+        setWireStyle(0.28, 0.75);
+        ctx.setLineDash([4 * scale, 4 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(lHandX - 4 * scale, lHandY + 10 * scale);
+        ctx.lineTo(lHandX - 8 * scale, horizonY + 10 * scale);
+        ctx.moveTo(lHandX + 8 * scale, lHandY + 14 * scale);
+        ctx.lineTo(lHandX + 12 * scale, horizonY + 14 * scale);
+        ctx.moveTo(rHandX + 4 * scale, rHandY + 10 * scale);
+        ctx.lineTo(rHandX + 8 * scale, horizonY + 10 * scale);
+        ctx.moveTo(rHandX - 8 * scale, rHandY + 14 * scale);
+        ctx.lineTo(rHandX - 12 * scale, horizonY + 14 * scale);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 3. Sharp Faceted Low-Poly Mountain Peaks (occluding lower torso)
+        const peaks = [
+          { u: 0.14, w: 0.11, h: 0.34 },
+          { u: 0.25, w: 0.14, h: 0.56 },
+          { u: 0.39, w: 0.13, h: 0.48 },
+          { u: 0.50, w: 0.14, h: 0.52 },
+          { u: 0.60, w: 0.18, h: 0.72 },
+          { u: 0.76, w: 0.14, h: 0.54 },
+          { u: 0.89, w: 0.13, h: 0.50 }
+        ];
+        const basePeakY = horizonY + 6 * scale;
+
+        peaks.forEach((pk) => {
+          const px = leftX + volW * pk.u;
+          const pw = volW * pk.w * 0.5;
+          const py = basePeakY - skyH * pk.h;
+          const ridgeX = px + pw * 0.16;
+
+          ctx.fillStyle = 'rgba(40, 48, 56, 0.96)';
+          ctx.beginPath();
+          ctx.moveTo(px - pw, basePeakY);
+          ctx.lineTo(px, py);
+          ctx.lineTo(px + pw, basePeakY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle lit right facet fill
+          ctx.fillStyle = 'rgba(220, 232, 242, 0.08)';
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + pw, basePeakY);
+          ctx.lineTo(ridgeX, basePeakY);
+          ctx.closePath();
+          ctx.fill();
+
+          setWireStyle(0.78, 1.15);
+          ctx.beginPath();
+          ctx.moveTo(px - pw, basePeakY);
+          ctx.lineTo(px, py);
+          ctx.lineTo(px + pw, basePeakY);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Internal low-poly facet lines
+          setWireStyle(0.38, 0.85);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(ridgeX, basePeakY);
+          ctx.moveTo(px - pw * 0.45, lerp(py, basePeakY, 0.55));
+          ctx.lineTo(ridgeX, lerp(py, basePeakY, 0.42));
+          ctx.lineTo(px + pw * 0.5, lerp(py, basePeakY, 0.65));
+          ctx.stroke();
+        });
+
+        // 4. Foreground Sandbox Plain & Stylized Low-Poly Flora
+        ctx.fillStyle = 'rgba(35, 42, 50, 0.94)';
+        ctx.fillRect(leftX, horizonY + 4 * scale, volW, groundH);
+
+        setWireStyle(0.55, 1.0);
+        ctx.beginPath();
+        ctx.moveTo(leftX, horizonY + 4 * scale);
+        ctx.lineTo(rightX, horizonY + 4 * scale);
+        ctx.stroke();
+
+        for (let r = 1; r <= 4; r++) {
+          const gy = horizonY + 4 * scale + (r / 4) * groundH;
+          setWireStyle(0.18, 0.75);
+          ctx.beginPath();
+          ctx.moveTo(leftX, gy);
+          ctx.lineTo(rightX, gy);
+          ctx.stroke();
+        }
+
+        const flora = [0.09, 0.28, 0.44, 0.60, 0.79, 0.86];
+        flora.forEach((u, idx) => {
+          const fx = leftX + volW * u;
+          const fy = horizonY + (14 + (idx % 3) * 12) * scale;
+          const fh = (14 + (idx % 2) * 8) * scale;
+          setWireStyle(0.74, 1.0);
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx, fy - fh);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(fx, fy - fh - 3 * scale, 4.5 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
+
+      // =========================================================================
+      // 6. GROUP 3 SCENE: KEEP MADDY TUCKED AWAY (Rich Organic Chamber & Creatures)
+      //    Faithful to reference: bone-webbed window & niche vases, multi-lobed
+      //    veined gourd vessel pouring into porous basin, push-up coiled-tail
+      //    lizard & floating eye, hanging tapestry, bone table & 3 alien creatures.
+      // =========================================================================
+      function drawMaddySanctuaryScene(leftX, rightX, topY, botY, horizonY, vpX, scale, t) {
+        const volW = rightX - leftX;
+        const volH = botY - topY;
+        const floorY = topY + volH * 0.70;
+        const pulse = Math.sin(t * 1.65);
+
+        // 1. Organic Sculpted Bone Wall Webbing, Left Window Portal & Recessed Vase Niche
+        const winCx = leftX + volW * 0.145;
+        const winCy = topY + volH * 0.24;
+
+        ctx.save();
+        // Outer bone frame webbing lines
+        setWireStyle(0.32, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(leftX, topY + volH * 0.46);
+        ctx.bezierCurveTo(leftX + volW * 0.24, topY + volH * 0.42, leftX + volW * 0.34, topY + volH * 0.16, leftX + volW * 0.42, topY);
+        ctx.stroke();
+
+        // Main organic window portal
+        ctx.beginPath();
+        ctx.moveTo(winCx - 58 * scale, winCy + 10 * scale);
+        ctx.bezierCurveTo(winCx - 62 * scale, winCy - 36 * scale, winCx - 8 * scale, winCy - 52 * scale, winCx + 38 * scale, winCy - 36 * scale);
+        ctx.bezierCurveTo(winCx + 62 * scale, winCy - 24 * scale, winCx + 60 * scale, winCy + 24 * scale, winCx + 24 * scale, winCy + 40 * scale);
+        ctx.bezierCurveTo(winCx - 16 * scale, winCy + 54 * scale, winCx - 54 * scale, winCy + 42 * scale, winCx - 58 * scale, winCy + 10 * scale);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(54, 65, 76, 0.55)';
+        ctx.fill();
+        setWireStyle(0.72, 1.25);
+        ctx.stroke();
+
+        // Distant alien spires & mushroom plateaus inside window
+        ctx.save();
+        ctx.clip();
+        setWireStyle(0.46, 0.85);
+        ctx.beginPath();
+        ctx.moveTo(winCx - 60 * scale, winCy + 26 * scale);
+        ctx.lineTo(winCx + 60 * scale, winCy + 26 * scale);
+        ctx.moveTo(winCx - 30 * scale, winCy + 26 * scale);
+        ctx.lineTo(winCx - 24 * scale, winCy - 22 * scale);
+        ctx.lineTo(winCx - 16 * scale, winCy + 26 * scale);
+        ctx.moveTo(winCx - 10 * scale, winCy + 26 * scale);
+        ctx.lineTo(winCx - 6 * scale, winCy - 6 * scale);
+        ctx.lineTo(winCx - 1 * scale, winCy + 26 * scale);
+        // Mushroom plateau
+        ctx.moveTo(winCx + 20 * scale, winCy + 26 * scale);
+        ctx.lineTo(winCx + 23 * scale, winCy + 5 * scale);
+        ctx.lineTo(winCx + 8 * scale, winCy + 2 * scale);
+        ctx.lineTo(winCx + 42 * scale, winCy + 2 * scale);
+        ctx.lineTo(winCx + 27 * scale, winCy + 5 * scale);
+        ctx.lineTo(winCx + 30 * scale, winCy + 26 * scale);
+        ctx.stroke();
+
+        // Hanging organic tendrils from top of window
+        setWireStyle(0.55, 0.9);
+        for (let tr = 0; tr < 4; tr++) {
+          const tx = winCx + (tr * 12 - 6) * scale;
+          const th = (16 + (tr % 2) * 14) * scale;
+          ctx.beginPath();
+          ctx.moveTo(tx, winCy - 44 * scale);
+          ctx.quadraticCurveTo(tx + Math.sin(t + tr) * 3 * scale, winCy - 44 * scale + th * 0.5, tx + 2 * scale, winCy - 44 * scale + th);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.restore();
+
+        // Recessed oval wall niche with two porous vases
+        const nicheX = leftX + volW * 0.325;
+        const nicheY = topY + volH * 0.30;
+        setWireStyle(0.52, 1.0);
+        ctx.beginPath();
+        ctx.ellipse(nicheX, nicheY, 18 * scale, 26 * scale, 0.22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Porous round vase & tall amphora inside niche
+        setWireStyle(0.68, 0.95);
+        ctx.beginPath();
+        ctx.arc(nicheX - 5 * scale, nicheY + 12 * scale, 7 * scale, 0, Math.PI * 2);
+        ctx.moveTo(nicheX - 8 * scale, nicheY + 5 * scale);
+        ctx.lineTo(nicheX - 7 * scale, nicheY + 1 * scale);
+        ctx.lineTo(nicheX - 3 * scale, nicheY + 1 * scale);
+        ctx.lineTo(nicheX - 2 * scale, nicheY + 5 * scale);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(nicheX + 7 * scale, nicheY + 9 * scale, 5.5 * scale, 10 * scale, 0, 0, Math.PI * 2);
+        ctx.moveTo(nicheX + 5 * scale, nicheY - 1 * scale);
+        ctx.lineTo(nicheX + 5.5 * scale, nicheY - 8 * scale);
+        ctx.lineTo(nicheX + 8.5 * scale, nicheY - 8 * scale);
+        ctx.lineTo(nicheX + 9 * scale, nicheY - 1 * scale);
+        ctx.stroke();
+
+        // 2. Hanging Organic Mesh Tapestry Rack (upper right)
+        const rackX = leftX + volW * 0.89;
+        const rackY = topY + volH * 0.14;
+        setWireStyle(0.64, 1.1);
+        ctx.beginPath();
+        ctx.moveTo(rackX - 26 * scale, rackY + 3 * scale);
+        ctx.quadraticCurveTo(rackX, rackY - 2 * scale, rackX + 34 * scale, rackY - 6 * scale);
+        ctx.stroke();
+        setWireStyle(0.46, 0.85);
+        for (let m = 0; m < 4; m++) {
+          const mx = rackX - 16 * scale + m * 12 * scale;
+          const swayM = Math.sin(t * 1.1 + m) * 2 * scale;
+          ctx.beginPath();
+          ctx.moveTo(mx, rackY);
+          ctx.quadraticCurveTo(mx + swayM, rackY + 26 * scale, mx + swayM * 1.4, rackY + (44 + (m % 2) * 10) * scale);
+          ctx.stroke();
+        }
+
+        // 3. Massive Pulsing Multi-Lobed Organic Gourd Vessel & Branching Veins
+        const vesX = leftX + volW * 0.565;
+        const vesY = topY + volH * 0.365;
+        const vS = 1 + pulse * 0.022;
+
+        // Porous root-like pedestal beneath vessel
+        setWireStyle(0.48, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(vesX - 42 * scale, vesY + 62 * scale);
+        ctx.quadraticCurveTo(vesX - 36 * scale, vesY + 76 * scale, vesX - 54 * scale, floorY + 2 * scale);
+        ctx.moveTo(vesX + 32 * scale, vesY + 62 * scale);
+        ctx.quadraticCurveTo(vesX + 26 * scale, vesY + 76 * scale, vesX + 46 * scale, floorY + 2 * scale);
+        ctx.stroke();
+
+        // Main organic lobed gourd silhouette
+        ctx.save();
+        ctx.translate(vesX, vesY);
+        ctx.scale(vS, vS);
+        ctx.fillStyle = 'rgba(42, 50, 58, 0.94)';
+        setWireStyle(0.88, 1.35);
+        ctx.beginPath();
+        ctx.moveTo(-18 * scale, 60 * scale);
+        ctx.bezierCurveTo(-86 * scale, 54 * scale, -104 * scale, -18 * scale, -56 * scale, -58 * scale);
+        ctx.bezierCurveTo(-18 * scale, -92 * scale, 54 * scale, -94 * scale, 74 * scale, -48 * scale);
+        ctx.bezierCurveTo(86 * scale, -22 * scale, 78 * scale, 26 * scale, 48 * scale, 52 * scale);
+        ctx.bezierCurveTo(28 * scale, 66 * scale, 4 * scale, 66 * scale, -18 * scale, 60 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Sinuous branching vein network across gourd body
+        setWireStyle(0.42, 0.85);
+        ctx.beginPath();
+        ctx.moveTo(-14 * scale, 56 * scale);
+        ctx.bezierCurveTo(-36 * scale, 26 * scale, -64 * scale, 6 * scale, -72 * scale, -24 * scale);
+        ctx.moveTo(-36 * scale, 24 * scale);
+        ctx.bezierCurveTo(-22 * scale, -6 * scale, -4 * scale, -34 * scale, 28 * scale, -52 * scale);
+        ctx.moveTo(-10 * scale, 56 * scale);
+        ctx.bezierCurveTo(14 * scale, 28 * scale, 38 * scale, 6 * scale, 58 * scale, -14 * scale);
+        ctx.moveTo(12 * scale, 26 * scale);
+        ctx.bezierCurveTo(28 * scale, 18 * scale, 44 * scale, 24 * scale, 56 * scale, 12 * scale);
+        ctx.stroke();
+
+        // Ribbed curved spout neck extending to right
+        ctx.fillStyle = 'rgba(40, 48, 56, 0.96)';
+        setWireStyle(0.86, 1.25);
+        ctx.beginPath();
+        ctx.moveTo(64 * scale, -44 * scale);
+        ctx.bezierCurveTo(92 * scale, -50 * scale, 114 * scale, -36 * scale, 116 * scale, -10 * scale);
+        ctx.lineTo(100 * scale, -6 * scale);
+        ctx.bezierCurveTo(96 * scale, -24 * scale, 82 * scale, -28 * scale, 66 * scale, -22 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Organic rings along the spout
+        setWireStyle(0.55, 0.9);
+        for (let r = 0; r < 5; r++) {
+          const rf = r / 4;
+          const rx0 = lerp(68, 108, rf) * scale;
+          const ry0 = lerp(-34, -12, rf) * scale;
+          ctx.beginPath();
+          ctx.ellipse(rx0, ry0, 4 * scale, 10 * scale, -0.35 + rf * 0.55, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Porous Sculpted Stone Basin & Dynamic Splashing Water Stream (right)
+        const basinX = leftX + volW * 0.855;
+        const basinY = floorY - 12 * scale;
+        const basinRx = 58 * scale;
+        const basinRy = 16 * scale;
+
+        // Basin outer stone rim & base
+        ctx.fillStyle = 'rgba(38, 46, 54, 0.94)';
+        setWireStyle(0.8, 1.2);
+        ctx.beginPath();
+        ctx.ellipse(basinX, basinY, basinRx, basinRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(basinX - basinRx, basinY);
+        ctx.bezierCurveTo(basinX - 54 * scale, basinY + 28 * scale, basinX + 54 * scale, basinY + 28 * scale, basinX + basinRx, basinY);
+        ctx.stroke();
+
+        // Organic pores carved into basin side
+        setWireStyle(0.45, 0.85);
+        [-28, -4, 24].forEach((ox) => {
+          ctx.beginPath();
+          ctx.ellipse(basinX + ox * scale, basinY + 15 * scale, 6 * scale, 4 * scale, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Translucent shimmering water surface clipped inside the basin
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(basinX, basinY + 1.5 * scale, basinRx * 0.92, basinRy * 0.82, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        const waterGrad = ctx.createRadialGradient(basinX, basinY, 3 * scale, basinX, basinY, basinRx);
+        waterGrad.addColorStop(0, 'rgba(235, 248, 255, 0.28)');
+        waterGrad.addColorStop(0.55, 'rgba(205, 228, 244, 0.14)');
+        waterGrad.addColorStop(1, 'rgba(180, 210, 232, 0.05)');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(basinX - basinRx, basinY - basinRy, basinRx * 2, basinRy * 2);
+
+        // Undulating horizontal surface wave lines
+        for (let w = -2; w <= 2; w++) {
+          const wy = basinY + w * 4.5 * scale;
+          setWireStyle(0.26 + (1 - Math.abs(w) / 3) * 0.2, 0.75);
+          ctx.beginPath();
+          for (let sx = -10; sx <= 10; sx++) {
+            const wx = basinX + (sx / 10) * basinRx * 0.92;
+            const waveOffset = Math.sin(sx * 0.9 + t * 4.2 + w * 1.4) * 1.4 * scale;
+            if (sx === -10) ctx.moveTo(wx, wy + waveOffset);
+            else ctx.lineTo(wx, wy + waveOffset);
+          }
+          ctx.stroke();
+        }
+
+        // Expanding concentric ripples radiating from stream impact
+        for (let r = 0; r < 3; r++) {
+          const phase = ((t * 0.95 + r / 3) % 1);
+          const ripR = (6 + phase * 44) * scale;
+          const ripAlpha = Math.max(0.05, (1 - phase) * 0.72);
+          setWireStyle(ripAlpha, 0.85);
+          ctx.beginPath();
+          ctx.ellipse(basinX, basinY + 1 * scale, ripR, ripR * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Dynamic pouring water stream from ribbed spout into basin
+        const spoutX = vesX + 108 * scale;
+        const spoutY = vesY - 8 * scale;
+        const midCtrlX = lerp(spoutX, basinX, 0.56);
+        const midCtrlY = lerp(spoutY, basinY, 0.44);
+
+        // Soft luminous volumetric water-stream body
+        ctx.save();
+        const streamGrad = ctx.createLinearGradient(spoutX, spoutY, basinX, basinY);
+        streamGrad.addColorStop(0, 'rgba(225, 242, 255, 0.22)');
+        streamGrad.addColorStop(0.65, 'rgba(235, 248, 255, 0.16)');
+        streamGrad.addColorStop(1, 'rgba(248, 252, 255, 0.34)');
+        ctx.fillStyle = streamGrad;
+        ctx.beginPath();
+        ctx.moveTo(spoutX - 7 * scale, spoutY);
+        ctx.quadraticCurveTo(midCtrlX - 7 * scale + Math.sin(t * 6.5) * 2 * scale, midCtrlY, basinX - 11 * scale, basinY + 1 * scale);
+        ctx.lineTo(basinX + 11 * scale, basinY + 1 * scale);
+        ctx.quadraticCurveTo(midCtrlX + 8 * scale - Math.sin(t * 6.2) * 2 * scale, midCtrlY, spoutX + 7 * scale, spoutY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Braided animated flow strands with downward rushing highlights
+        for (let s = -2; s <= 2; s++) {
+          const frac = s / 2;
+          const swayMid = Math.sin(t * 7.8 + s * 1.35) * 2.8 * scale;
+          setWireStyle(s === 0 ? 0.92 : 0.62, s === 0 ? 1.2 : 0.85);
+          ctx.beginPath();
+          ctx.moveTo(spoutX + frac * 6.5 * scale, spoutY);
+          ctx.quadraticCurveTo(midCtrlX + frac * 7 * scale + swayMid, midCtrlY, basinX + frac * 10 * scale, basinY + 1 * scale);
+          ctx.stroke();
+
+          // Flowing white dashed current streaks rushing down the stream
+          setWireStyle(0.88, 0.9);
+          ctx.setLineDash([5 * scale, 9 * scale]);
+          ctx.lineDashOffset = -(t * 52 + s * 6) * scale;
+          ctx.beginPath();
+          ctx.moveTo(spoutX + frac * 5 * scale, spoutY);
+          ctx.quadraticCurveTo(midCtrlX + frac * 5.5 * scale + swayMid, midCtrlY, basinX + frac * 8 * scale, basinY + 1 * scale);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Animated splash crown & arcing water droplets at impact zone
+        const impactY = basinY + 1 * scale;
+        const crownPulse = 0.85 + 0.25 * Math.sin(t * 11.5);
+        setWireStyle(0.85, 1.0);
+        for (let a = -2; a <= 2; a++) {
+          const spread = a * 5.5 * scale;
+          const arcH = (9 + (2 - Math.abs(a)) * 3.5) * scale * crownPulse;
+          ctx.beginPath();
+          ctx.moveTo(basinX + spread * 0.4, impactY);
+          ctx.quadraticCurveTo(basinX + spread * 1.15, impactY - arcH, basinX + spread * 1.75, impactY - arcH * 0.25);
+          ctx.stroke();
+        }
+
+        // Ballistic water droplets arcing out of the splash
+        for (let d = 0; d < 8; d++) {
+          const dp = (t * 1.55 + d * 0.137) % 1;
+          const dir = (d % 2 === 0 ? 1 : -1) * (0.45 + ((d * 3) % 5) * 0.2);
+          const dx = basinX + dir * dp * 26 * scale;
+          const peakH = (12 + (d % 3) * 6) * scale;
+          const dy = impactY - Math.sin(dp * Math.PI) * peakH;
+          const dAlpha = Math.sin(dp * Math.PI) * 0.9;
+          ctx.fillStyle = `rgba(244, 250, 255, ${dAlpha})`;
+          ctx.beginPath();
+          ctx.arc(dx, dy, (1.1 + (d % 2) * 0.5) * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 5. Ribbed Umbilical Tube, Lobed Pump Pad & Coiled-Tail Push-Up Lizard (left)
+        const padX = leftX + volW * 0.245;
+        const padY = floorY + 4 * scale;
+        const pushPhase = (Math.sin(t * 2.4) + 1) * 0.5;
+
+        // Ribbed umbilical hose connecting vessel base to pump pad
+        setWireStyle(0.7, 1.15);
+        ctx.beginPath();
+        ctx.moveTo(vesX - 18 * scale, vesY + 60 * scale);
+        ctx.bezierCurveTo(vesX - 28 * scale, floorY + 10 * scale, padX + 58 * scale, floorY + 14 * scale, padX + 36 * scale, padY + 4 * scale);
+        ctx.stroke();
+
+        // Lobed squishy pump pad
+        ctx.fillStyle = 'rgba(42, 50, 58, 0.94)';
+        ctx.beginPath();
+        ctx.ellipse(padX, padY + 3 * scale, 48 * scale, (11 - pushPhase * 2.4) * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        setWireStyle(0.76, 1.15);
+        ctx.stroke();
+
+        // Coiled-tail biomechanical lizard doing push-ups
+        const lizHeadX = padX + 20 * scale;
+        const lizHeadY = padY - (18 + pushPhase * 12) * scale;
+        const lizHipX = padX - 48 * scale;
+        const lizHipY = padY - 12 * scale;
+        setWireStyle(0.9, 1.35);
+        ctx.beginPath();
+        ctx.moveTo(lizHipX, lizHipY);
+        ctx.quadraticCurveTo(padX - 12 * scale, lizHeadY - 4 * scale, lizHeadX, lizHeadY);
+        ctx.lineTo(lizHeadX + 15 * scale, lizHeadY + 6 * scale);
+        ctx.lineTo(lizHeadX + 4 * scale, lizHeadY + 11 * scale);
+        ctx.closePath();
+        ctx.moveTo(lizHeadX - 8 * scale, lizHeadY + 4 * scale);
+        ctx.lineTo(padX + 4 * scale, padY - 1 * scale);
+        ctx.moveTo(lizHipX, lizHipY);
+        ctx.lineTo(lizHipX - 28 * scale, padY + 2 * scale);
+        ctx.stroke();
+
+        // Coiled spiral tail
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 3.0; a += 0.25) {
+          const sr = (17 - a * 1.45) * scale;
+          const sx = lizHipX - 14 * scale + Math.cos(a + 1.1) * sr;
+          const sy = lizHipY - 15 * scale + Math.sin(a + 1.1) * sr;
+          if (a === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Hovering floating eyeball beside lizard
+        const eyeX = lizHeadX + 27 * scale;
+        const eyeY = lizHeadY + 4 * scale + Math.sin(t * 2.1) * 3 * scale;
+        setWireStyle(0.84, 1.05);
+        ctx.beginPath();
+        ctx.arc(eyeX, eyeY, 5.5 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(eyeX - 1.5 * scale, eyeY, 2 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 6. Trio of Whimsical Alien Creatures on Lower-Right Porous Mat
+        const matX = leftX + volW * 0.695;
+        const matY = botY - 20 * scale;
+        setWireStyle(0.45, 0.9);
+        ctx.beginPath();
+        ctx.ellipse(matX, matY + 5 * scale, 88 * scale, 10 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Creature A: 3-eyed pear slug with vertical mouth
+        const c1x = matX - 50 * scale;
+        setWireStyle(0.84, 1.2);
+        ctx.beginPath();
+        ctx.ellipse(c1x, matY - 12 * scale, 14 * scale, 19 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(c1x + 4 * scale, matY - 13 * scale, 4.5 * scale, 9 * scale, -0.1, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let e = -1; e <= 1; e++) {
+          ctx.beginPath();
+          ctx.moveTo(c1x + e * 5 * scale, matY - 30 * scale);
+          ctx.lineTo(c1x + e * 7 * scale, matY - 39 * scale);
+          ctx.arc(c1x + e * 7 * scale, matY - 41 * scale, 2.2 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Creature B: 6-legged toothed disc
+        const c2x = matX;
+        ctx.beginPath();
+        ctx.ellipse(c2x, matY - 16 * scale, 19 * scale, 10 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(c2x, matY - 21 * scale, 9 * scale, 4 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let l = -2; l <= 2; l++) {
+          ctx.beginPath();
+          ctx.moveTo(c2x + l * 6 * scale, matY - 7 * scale);
+          ctx.lineTo(c2x + l * 9.5 * scale, matY + 4 * scale);
+          ctx.stroke();
+        }
+
+        // Creature C: Cheerful ribbed worm with raised arms
+        const c3x = matX + 48 * scale;
+        const armLift = Math.sin(t * 2.8) * 3 * scale;
+        ctx.beginPath();
+        ctx.moveTo(c3x - 8 * scale, matY + 3 * scale);
+        ctx.quadraticCurveTo(c3x - 10 * scale, matY - 28 * scale, c3x + 2 * scale, matY - 33 * scale);
+        ctx.quadraticCurveTo(c3x + 12 * scale, matY - 28 * scale, c3x + 10 * scale, matY + 3 * scale);
+        ctx.moveTo(c3x - 7 * scale, matY - 14 * scale);
+        ctx.lineTo(c3x - 17 * scale, matY - 21 * scale - armLift);
+        ctx.moveTo(c3x + 8 * scale, matY - 14 * scale);
+        ctx.lineTo(c3x + 18 * scale, matY - 21 * scale - armLift);
+        ctx.stroke();
+
+        // 7. Foreground Bone Side Table with Bowl & Mug (lower left)
+        const tblX = leftX + volW * 0.30;
+        const tblY = botY - 18 * scale;
+        setWireStyle(0.62, 1.05);
+        ctx.beginPath();
+        ctx.ellipse(tblX, tblY, 36 * scale, 6 * scale, 0, 0, Math.PI * 2);
+        ctx.moveTo(tblX - 24 * scale, tblY + 4 * scale);
+        ctx.lineTo(tblX - 28 * scale, botY + 2 * scale);
+        ctx.moveTo(tblX + 24 * scale, tblY + 4 * scale);
+        ctx.lineTo(tblX + 28 * scale, botY + 2 * scale);
+        ctx.moveTo(tblX - 18 * scale, tblY - 2 * scale);
+        ctx.arc(tblX - 10 * scale, tblY - 4 * scale, 8 * scale, 0, Math.PI);
+        ctx.strokeRect(tblX + 8 * scale, tblY - 11 * scale, 9 * scale, 9 * scale);
+        ctx.stroke();
+      }
+
+      // =========================================================================
+      // 7. GROUP 4 SCENE: ONE REMAINS (Gothic Portal & Widely Spaced Dueling Avatars)
+      // =========================================================================
+      function drawOneRemainsScene(leftX, rightX, topY, botY, horizonY, vpX, scale, t) {
+        const volW = rightX - leftX;
+        const groundH = botY - horizonY;
+        const arenaY = horizonY + groundH * 0.42;
+
+        // 1. Overhanging Wireframe Forest Canopy & Distant Tree Trunks
+        setWireStyle(0.28, 0.85);
+        for (let b = 0; b < 12; b++) {
+          const bx = leftX + (b / 11) * volW;
+          const by = topY + (12 + Math.sin(b * 2.1) * 15) * scale;
+          const r = (26 + (b % 3) * 11) * scale;
+          ctx.beginPath();
+          ctx.arc(bx, by, r, 0.08 * Math.PI, 0.92 * Math.PI);
+          ctx.stroke();
+        }
+        // Subtle vertical tree trunks on far flanks
+        setWireStyle(0.22, 0.8);
+        [0.05, 0.34, 0.67, 0.94].forEach((u) => {
+          const tx = leftX + volW * u;
+          ctx.beginPath();
+          ctx.moveTo(tx, topY + 24 * scale);
+          ctx.lineTo(tx, horizonY + 8 * scale);
+          ctx.stroke();
+        });
+
+        // 2. Central Gothic Stone Archway Portal & Rising Energy Spire
+        const archCx = leftX + volW * 0.5;
+        const archBaseY = horizonY + 8 * scale;
+        const archH = (horizonY - topY) * 0.74;
+        const archW = 82 * scale;
+
+        // Luminous portal interior glow
+        const portalGrad = ctx.createRadialGradient(archCx, archBaseY - archH * 0.42, 4 * scale, archCx, archBaseY - archH * 0.42, archW * 0.92);
+        portalGrad.addColorStop(0, 'rgba(235, 246, 255, 0.32)');
+        portalGrad.addColorStop(1, 'rgba(235, 246, 255, 0)');
+        ctx.fillStyle = portalGrad;
+        ctx.beginPath();
+        ctx.moveTo(archCx - archW * 0.5, archBaseY);
+        ctx.lineTo(archCx - archW * 0.5, archBaseY - archH * 0.52);
+        ctx.quadraticCurveTo(archCx - archW * 0.45, archBaseY - archH * 0.88, archCx, archBaseY - archH);
+        ctx.quadraticCurveTo(archCx + archW * 0.45, archBaseY - archH * 0.88, archCx + archW * 0.5, archBaseY - archH * 0.52);
+        ctx.lineTo(archCx + archW * 0.5, archBaseY);
+        ctx.closePath();
+        ctx.fill();
+
+        setWireStyle(0.86, 1.35);
+        ctx.stroke();
+
+        // Inner Gothic arch rib
+        setWireStyle(0.64, 1.05);
+        ctx.beginPath();
+        ctx.moveTo(archCx - archW * 0.34, archBaseY);
+        ctx.lineTo(archCx - archW * 0.34, archBaseY - archH * 0.50);
+        ctx.quadraticCurveTo(archCx - archW * 0.30, archBaseY - archH * 0.76, archCx, archBaseY - archH * 0.86);
+        ctx.quadraticCurveTo(archCx + archW * 0.30, archBaseY - archH * 0.76, archCx + archW * 0.34, archBaseY - archH * 0.50);
+        ctx.lineTo(archCx + archW * 0.34, archBaseY);
+        ctx.stroke();
+
+        // Vertical energy spire rising from arch apex
+        setWireStyle(0.9, 1.25);
+        ctx.beginPath();
+        ctx.moveTo(archCx, archBaseY - archH * 0.85);
+        ctx.lineTo(archCx, topY + 4 * scale);
+        ctx.stroke();
+
+        // 3. Flanking Faceted Standing Stone Monoliths (widely spaced)
+        const monoliths = [
+          { u: 0.11, h: 68, w: 22 },
+          { u: 0.19, h: 52, w: 16 },
+          { u: 0.81, h: 56, w: 18 },
+          { u: 0.89, h: 66, w: 20 }
+        ];
+        monoliths.forEach((m) => {
+          const mx = leftX + volW * m.u;
+          const my = horizonY + 12 * scale;
+          const mh = m.h * scale;
+          const mw = m.w * scale;
+          ctx.fillStyle = 'rgba(38, 46, 54, 0.94)';
+          setWireStyle(0.68, 1.05);
+          ctx.beginPath();
+          ctx.moveTo(mx - mw * 0.55, my);
+          ctx.lineTo(mx - mw * 0.38, my - mh * 0.86);
+          ctx.lineTo(mx + mw * 0.12, my - mh);
+          ctx.lineTo(mx + mw * 0.52, my - mh * 0.65);
+          ctx.lineTo(mx + mw * 0.58, my);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // 4. Wide Circular Ritual Arena Ring & Right-Side Stone Pedestal
+        setWireStyle(0.64, 1.15);
+        ctx.beginPath();
+        ctx.ellipse(archCx, arenaY + 6 * scale, volW * 0.32, 18 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const pedX = leftX + volW * 0.695;
+        const pedY = arenaY + 4 * scale;
+        ctx.fillStyle = 'rgba(40, 48, 56, 0.95)';
+        setWireStyle(0.78, 1.1);
+        ctx.fillRect(pedX - 7 * scale, pedY - 26 * scale, 14 * scale, 26 * scale);
+        ctx.strokeRect(pedX - 7 * scale, pedY - 26 * scale, 14 * scale, 26 * scale);
+        ctx.strokeRect(pedX - 12 * scale, pedY - 30 * scale, 24 * scale, 4 * scale);
+
+        // 5. Two Widely Spaced Dueling Avatars (u = 0.245 and u = 0.752)
+        const leftAvX = leftX + volW * 0.245;
+        const rightAvX = leftX + volW * 0.752;
+        const avFootY = arenaY + 8 * scale;
+
+        function drawDuelAvatar(ax, footY, dir) {
+          const stanceShift = Math.sin(t * 2.2 + dir) * 1.8 * scale;
+          ctx.save();
+          setWireStyle(0.95, 1.55);
+          ctx.beginPath();
+          ctx.arc(ax + dir * 3 * scale, footY - 46 * scale + stanceShift, 4.8 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(ax + dir * 2 * scale, footY - 41 * scale + stanceShift);
+          ctx.lineTo(ax - dir * 2 * scale, footY - 21 * scale);
+          ctx.moveTo(ax - dir * 2 * scale, footY - 21 * scale);
+          ctx.lineTo(ax - dir * 13 * scale, footY);
+          ctx.moveTo(ax - dir * 2 * scale, footY - 21 * scale);
+          ctx.lineTo(ax + dir * 9 * scale, footY - 10 * scale);
+          ctx.lineTo(ax + dir * 5 * scale, footY);
+
+          const handX = ax + dir * 20 * scale;
+          const handY = footY - 34 * scale + stanceShift;
+          ctx.moveTo(ax + dir * 2 * scale, footY - 37 * scale + stanceShift);
+          ctx.lineTo(handX, handY);
+          ctx.moveTo(ax + dir * 1 * scale, footY - 33 * scale + stanceShift);
+          ctx.lineTo(handX - dir * 3 * scale, handY + 4 * scale);
+          ctx.stroke();
+          ctx.restore();
+          return { x: handX, y: handY };
+        }
+
+        const lHand = drawDuelAvatar(leftAvX, avFootY, 1);
+        const rHand = drawDuelAvatar(rightAvX, avFootY, -1);
+
+        // 6. Crackling Energy Beams & Central Clash Burst
+        const clashX = archCx + Math.sin(t * 3.1) * 10 * scale;
+        const clashY = (lHand.y + rHand.y) * 0.5 - 3 * scale;
+
+        function drawMagicBeam(x0, y0, x1, y1, phaseOffset) {
+          for (let strand = 0; strand < 2; strand++) {
+            setWireStyle(strand === 0 ? 0.96 : 0.55, strand === 0 ? 1.55 : 0.9);
+            ctx.beginPath();
+            const segs = 12;
+            for (let i = 0; i <= segs; i++) {
+              const u = i / segs;
+              const bx = lerp(x0, x1, u);
+              const env = Math.sin(u * Math.PI);
+              const jag = Math.sin(u * 26 + t * 14 + phaseOffset + strand * 2.4) * 5.5 * scale * env;
+              const by = lerp(y0, y1, u) + jag;
+              if (i === 0) ctx.moveTo(bx, by);
+              else ctx.lineTo(bx, by);
+            }
+            ctx.stroke();
+          }
+        }
+
+        drawMagicBeam(lHand.x, lHand.y, clashX, clashY, 0);
+        drawMagicBeam(rHand.x, rHand.y, clashX, clashY, 3.1);
+
+        const burstR = (14 + Math.sin(t * 11) * 3.5) * scale;
+        const burstGrad = ctx.createRadialGradient(clashX, clashY, 1 * scale, clashX, clashY, burstR * 1.9);
+        burstGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        burstGrad.addColorStop(0.4, 'rgba(226, 242, 255, 0.45)');
+        burstGrad.addColorStop(1, 'rgba(226, 242, 255, 0)');
+        ctx.fillStyle = burstGrad;
+        ctx.beginPath();
+        ctx.arc(clashX, clashY, burstR * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        setWireStyle(0.92, 1.0);
+        for (let sp = 0; sp < 8; sp++) {
+          const ang = (sp / 8) * Math.PI * 2 + t * 2.2;
+          const r0 = 5 * scale;
+          const r1 = (13 + (sp % 2) * 8) * scale;
+          ctx.beginPath();
+          ctx.moveTo(clashX + Math.cos(ang) * r0, clashY + Math.sin(ang) * r0);
+          ctx.lineTo(clashX + Math.cos(ang) * r1, clashY + Math.sin(ang) * r1);
+          ctx.stroke();
+        }
+      }
+
+      // =========================================================================
+      // 8. STAGE LAYERS (LED WALL, TRUSS, ATMOSPHERE, TURNTABLE, PERFORMER, DESK, JIB)
+      // =========================================================================
+
+      // Layer 1: Curved LED Volume Screen, Truss Rigging, Icon Boxes & Side Emblems
+      function drawLEDVolumeAndTruss(cx, cy, scale, px, py, t, gridScroll) {
+        const volW = 540 * scale;
+        const volH = 265 * scale;
+        const wallPx = -px * 14 * scale;
+        const wallPy = -py * 7 * scale;
+        const leftX = cx - volW * 0.5 + wallPx;
+        const rightX = cx + volW * 0.5 + wallPx;
+        const topY = cy - volH * 0.62 + wallPy;
+        const botY = topY + volH;
+        const curveDip = 22 * scale;
+
+        // 1A. Outer Overhead & Vertical Truss Rigging
+        const trussL = leftX - 24 * scale;
+        const trussR = rightX + 24 * scale;
+        const trussT = topY - 18 * scale;
+        const trussThick = 13 * scale;
+
+        setWireStyle(0.55, 0.95);
+        ctx.strokeRect(trussL, trussT, trussR - trussL, trussThick);
+        const step = 18 * scale;
+        ctx.beginPath();
+        for (let x = trussL; x < trussR - step; x += step) {
+          ctx.moveTo(x, trussT);
+          ctx.lineTo(x + step, trussT + trussThick);
+          ctx.moveTo(x + step, trussT);
+          ctx.lineTo(x, trussT + trussThick);
+        }
+        ctx.stroke();
+
+        ctx.strokeRect(trussL, trussT + trussThick, trussThick, botY - trussT);
+        ctx.strokeRect(trussR - trussThick, trussT + trussThick, trussThick, botY - trussT);
+        ctx.beginPath();
+        for (let y = trussT + trussThick; y < botY - step; y += step) {
+          ctx.moveTo(trussL, y);
+          ctx.lineTo(trussL + trussThick, y + step);
+          ctx.moveTo(trussR - trussThick, y);
+          ctx.lineTo(trussR, y + step);
+        }
+        ctx.stroke();
+
+        // 1B. Six Floating Technical Icon Boxes Mounted Above Top Truss
+        const boxCount = 6;
+        const boxSize = 34 * scale;
+        const boxGap = 8 * scale;
+        const totalBoxW = boxCount * boxSize + (boxCount - 1) * boxGap;
+        const boxStartX = cx - totalBoxW * 0.5 + wallPx;
+        const boxY = trussT - boxSize * 0.55;
+
+        for (let i = 0; i < boxCount; i++) {
+          const bx = boxStartX + i * (boxSize + boxGap);
+          ctx.fillStyle = 'rgba(40, 48, 56, 0.92)';
+          ctx.fillRect(bx, boxY, boxSize, boxSize);
+          setWireStyle(0.78, 1.05);
+          ctx.strokeRect(bx, boxY, boxSize, boxSize);
+
+          setWireStyle(0.68, 0.95);
+          const icx = bx + boxSize * 0.5;
+          const icy = boxY + boxSize * 0.5;
+          ctx.beginPath();
+          if (i === 0) {
+            ctx.strokeRect(icx - 8 * scale, icy - 7 * scale, 16 * scale, 14 * scale);
+          } else if (i === 1) {
+            ctx.moveTo(icx - 8 * scale, icy - 3 * scale);
+            ctx.lineTo(icx + 2 * scale, icy - 8 * scale);
+            ctx.lineTo(icx + 9 * scale, icy + 2 * scale);
+            ctx.lineTo(icx - 1 * scale, icy + 8 * scale);
+            ctx.closePath();
+          } else if (i === 2) {
+            ctx.arc(icx - 5 * scale, icy - 3 * scale, 3 * scale, 0, Math.PI * 2);
+            ctx.moveTo(icx - 2 * scale, icy);
+            ctx.lineTo(icx + 3 * scale, icy + 7 * scale);
+            ctx.lineTo(icx + 8 * scale, icy - 5 * scale);
+          } else if (i === 3) {
+            ctx.strokeRect(icx - 7 * scale, icy - 7 * scale, 14 * scale, 14 * scale);
+            ctx.moveTo(icx - 7 * scale, icy - 2 * scale);
+            ctx.lineTo(icx + 7 * scale, icy - 2 * scale);
+            ctx.moveTo(icx - 7 * scale, icy + 3 * scale);
+            ctx.lineTo(icx + 7 * scale, icy + 3 * scale);
+          } else if (i === 4) {
+            ctx.strokeRect(icx - 8 * scale, icy - 2 * scale, 16 * scale, 10 * scale);
+            ctx.moveTo(icx - 8 * scale, icy - 2 * scale);
+            ctx.lineTo(icx + 7 * scale, icy - 8 * scale);
+          } else {
+            ctx.moveTo(icx - 5 * scale, icy - 7 * scale);
+            ctx.lineTo(icx + 8 * scale, icy);
+            ctx.lineTo(icx - 5 * scale, icy + 7 * scale);
+            ctx.closePath();
+          }
+          ctx.stroke();
+        }
+
+        // 1C. Left & Right Floating Unreal-Style "U" Emblem Boxes + Side Racks
+        const embPx = px * 12 * scale;
+        const embPy = py * 5 * scale;
+        const embSize = 44 * scale;
+        const leftEmbX = trussL - embSize - 10 * scale + embPx;
+        const leftEmbY = topY + 22 * scale + embPy;
+        drawUEmblem(leftEmbX, leftEmbY, embSize);
+
+        setWireStyle(0.6, 1.0);
+        ctx.strokeRect(leftEmbX + 4 * scale, leftEmbY + embSize + 6 * scale, embSize - 2 * scale, 6 * scale);
+        ctx.strokeRect(leftEmbX + 8 * scale, leftEmbY + embSize + 16 * scale, embSize - 10 * scale, 6 * scale);
+
+        const lRackX = trussL - 48 * scale + embPx * 1.15;
+        const lRackY = botY - 76 * scale + embPy;
+        ctx.fillStyle = 'rgba(40, 48, 56, 0.92)';
+        ctx.fillRect(lRackX, lRackY, 40 * scale, 54 * scale);
+        setWireStyle(0.72, 1.05);
+        ctx.strokeRect(lRackX, lRackY, 40 * scale, 54 * scale);
+        setWireStyle(0.42, 0.8);
+        for (let r = 0; r < 4; r++) {
+          ctx.beginPath();
+          ctx.moveTo(lRackX + 6 * scale, lRackY + (12 + r * 10) * scale);
+          ctx.lineTo(lRackX + (20 + Math.abs(Math.sin(t * 1.8 + r)) * 14) * scale, lRackY + (12 + r * 10) * scale);
+          ctx.stroke();
+        }
+
+        const rightEmbX = trussR + 10 * scale + embPx;
+        const rightEmbY = topY + 30 * scale + embPy;
+        drawUEmblem(rightEmbX, rightEmbY, embSize);
+        setWireStyle(0.6, 1.0);
+        ctx.strokeRect(rightEmbX - 6 * scale, rightEmbY + embSize + 6 * scale, embSize + 6 * scale, 6 * scale);
+
+        // Right-side telemetry monitor screen with animated data bars
+        const rMonX = trussR + 4 * scale + embPx * 1.15;
+        const rMonY = topY + 98 * scale + embPy;
+        const rMonW = 68 * scale;
+        const rMonH = 54 * scale;
+
+        // Outer bezel & inner screen frame
+        ctx.fillStyle = 'rgba(34, 41, 49, 0.96)';
+        ctx.fillRect(rMonX, rMonY, rMonW, rMonH);
+        setWireStyle(0.84, 1.2);
+        ctx.strokeRect(rMonX, rMonY, rMonW, rMonH);
+
+        // Top window header bar & tiny status dots
+        setWireStyle(0.5, 0.85);
+        ctx.beginPath();
+        ctx.moveTo(rMonX, rMonY + 10 * scale);
+        ctx.lineTo(rMonX + rMonW, rMonY + 10 * scale);
+        ctx.stroke();
+
+        for (let d = 0; d < 3; d++) {
+          ctx.fillStyle = 'rgba(234, 241, 247, 0.7)';
+          ctx.beginPath();
+          ctx.arc(rMonX + (6 + d * 4.5) * scale, rMonY + 5 * scale, 1.15 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Left sidebar divider & compact status ticks
+        const sideX = rMonX + 18 * scale;
+        setWireStyle(0.35, 0.8);
+        ctx.beginPath();
+        ctx.moveTo(sideX, rMonY + 10 * scale);
+        ctx.lineTo(sideX, rMonY + rMonH);
+        ctx.stroke();
+
+        setWireStyle(0.48, 0.85);
+        for (let s = 0; s < 4; s++) {
+          const syTick = rMonY + (18 + s * 8.5) * scale;
+          ctx.beginPath();
+          ctx.moveTo(rMonX + 5 * scale, syTick);
+          ctx.lineTo(rMonX + (10 + (s % 2) * 3) * scale, syTick);
+          ctx.stroke();
+        }
+
+        // Main panel animated horizontal telemetry data bars
+        setWireStyle(0.68, 1.05);
+        for (let b = 0; b < 4; b++) {
+          const barY = rMonY + (18 + b * 8.5) * scale;
+          const barW = (12 + Math.abs(Math.sin(t * 2.0 + b * 1.15)) * 28) * scale;
+          ctx.beginPath();
+          ctx.moveTo(sideX + 5 * scale, barY);
+          ctx.lineTo(sideX + 5 * scale + barW, barY);
+          ctx.stroke();
+        }
+
+        // 1D. Curved LED Volume Screen Clipping Path & Backdrop Gradient
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(leftX, topY);
+        ctx.quadraticCurveTo(cx + wallPx, topY + curveDip, rightX, topY);
+        ctx.lineTo(rightX, botY);
+        ctx.quadraticCurveTo(cx + wallPx, botY - curveDip * 0.55, leftX, botY);
+        ctx.closePath();
+        ctx.clip();
+
+        const bgGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        bgGrad.addColorStop(0, 'rgba(35, 42, 50, 0.96)');
+        bgGrad.addColorStop(0.55, 'rgba(42, 51, 60, 0.94)');
+        bgGrad.addColorStop(1, 'rgba(32, 39, 46, 0.98)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(leftX, topY, volW, volH);
+
+        // Horizon & vanishing point with ICVFX frustum parallax overscan
+        const frustumPx = -px * 22 * scale;
+        const frustumPy = -py * 9 * scale;
+        const horizonY = topY + volH * 0.62;
+        const vpX = cx + wallPx + frustumPx * 0.45;
+        const screenCx = cx + wallPx;
+        const screenCy = topY + volH * 0.5;
+
+        ctx.save();
+        ctx.translate(screenCx + frustumPx, screenCy + frustumPy);
+        ctx.scale(1.09, 1.07);
+        ctx.translate(-screenCx, -screenCy);
+
+        const latticeAlpha = Math.max(0, 1 - stageParams.cosmicBlend - stageParams.maddyBlend - stageParams.oneRemainsBlend);
+        if (latticeAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = latticeAlpha;
+          drawOrganicLatticePavilion(leftX, rightX, topY, botY, horizonY, vpX, scale, t, gridScroll);
+          ctx.restore();
+        }
+        if (stageParams.cosmicBlend > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = stageParams.cosmicBlend;
+          drawCosmicSandboxScene(leftX, rightX, topY, botY, horizonY, vpX, scale, t);
+          ctx.restore();
+        }
+        if (stageParams.maddyBlend > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = stageParams.maddyBlend;
+          drawMaddySanctuaryScene(leftX, rightX, topY, botY, horizonY, vpX, scale, t);
+          ctx.restore();
+        }
+        if (stageParams.oneRemainsBlend > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = stageParams.oneRemainsBlend;
+          drawOneRemainsScene(leftX, rightX, topY, botY, horizonY, vpX, scale, t);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Soft atmospheric horizon glow inside LED wall
+        const glowGrad = ctx.createRadialGradient(vpX, horizonY, 10 * scale, vpX, horizonY, volW * 0.52);
+        glowGrad.addColorStop(0, 'rgba(235, 246, 255, 0.14)');
+        glowGrad.addColorStop(1, 'rgba(235, 246, 255, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(leftX, topY, volW, volH);
+
+        ctx.restore();
+
+        // Crisp border around curved LED wall
+        setWireStyle(0.88, 1.45);
+        ctx.beginPath();
+        ctx.moveTo(leftX, topY);
+        ctx.quadraticCurveTo(cx + wallPx, topY + curveDip, rightX, topY);
+        ctx.lineTo(rightX, botY);
+        ctx.quadraticCurveTo(cx + wallPx, botY - curveDip * 0.55, leftX, botY);
+        ctx.closePath();
+        ctx.stroke();
+
+        return { leftX, rightX, topY, botY };
+      }
+
+      // Layer 1.5: Ambient Parallax Depth Motes
+      function drawStudioAtmosphere(cx, cy, scale, px, py, t) {
+        ctx.save();
+        const count = 22;
+        for (let i = 0; i < count; i++) {
+          const depth = (i % 3 === 0) ? 1.85 : (i % 3 === 1 ? 0.55 : -0.65);
+          const seedX = Math.sin(i * 12.9898) * 43758.5453;
+          const seedY = Math.cos(i * 78.233) * 19341.123;
+          const baseNx = (seedX - Math.floor(seedX)) * 2 - 1;
+          const baseNy = (seedY - Math.floor(seedY)) * 2 - 1;
+
+          const driftX = Math.sin(t * (0.28 + (i % 4) * 0.08) + i) * 16 * scale;
+          const driftY = Math.cos(t * (0.22 + (i % 3) * 0.07) + i * 1.3) * 10 * scale;
+
+          const mx = cx + baseNx * 420 * scale + driftX + px * 34 * depth * scale;
+          const my = cy + baseNy * 190 * scale + driftY + py * 16 * depth * scale;
+          const alpha = (depth > 1 ? 0.34 : 0.2) * (0.65 + 0.35 * Math.sin(t * 1.6 + i));
+
+          ctx.fillStyle = `rgba(232, 238, 242, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, (depth > 1 ? 1.7 : 1.1) * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Layer 2: Circular Turntable Stage with Radial Grid & Center Spotlight
+      function drawTurntableStage(cx, stageY, scale, px, py, t) {
+        const rx = 285 * scale;
+        const ry = 56 * scale;
+        const depth = 12 * scale;
+        const sx = cx + px * 8 * scale;
+        const sy = stageY + py * 4 * scale;
+
+        ctx.fillStyle = 'rgba(38, 46, 54, 0.95)';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy + depth, rx, ry, 0, 0, Math.PI);
+        ctx.lineTo(sx - rx, sy);
+        ctx.ellipse(sx, sy, rx, ry, 0, Math.PI, 0, true);
+        ctx.closePath();
+        ctx.fill();
+        setWireStyle(0.75, 1.25);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(46, 55, 64, 0.94)';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        setWireStyle(0.88, 1.35);
+        ctx.stroke();
+
+        [0.84, 0.62, 0.38].forEach((f) => {
+          setWireStyle(0.32, 0.85);
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, rx * f, ry * f, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        const rot = t * 0.08;
+        setWireStyle(0.28, 0.8);
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2 + rot;
+          ctx.moveTo(sx + Math.cos(ang) * rx * 0.2, sy + Math.sin(ang) * ry * 0.2);
+          ctx.lineTo(sx + Math.cos(ang) * rx, sy + Math.sin(ang) * ry);
+        }
+        ctx.stroke();
+
+        const spotR = (74 + Math.sin(t * stageParams.pulseSpeed) * 7) * scale;
+        const spotGrad = ctx.createRadialGradient(sx, sy - 2 * scale, 2 * scale, sx, sy - 2 * scale, spotR);
+        spotGrad.addColorStop(0, 'rgba(245, 250, 255, 0.52)');
+        spotGrad.addColorStop(0.45, 'rgba(225, 238, 250, 0.16)');
+        spotGrad.addColorStop(1, 'rgba(225, 238, 250, 0)');
+        ctx.fillStyle = spotGrad;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 2 * scale, spotR, spotR * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        return { sx, sy };
+      }
+
+      // Layer 3: Center Mocap Performer with Glowing Optical Tracking Markers
+      function drawMocapPerformer(sx, sy, scale, t) {
+        const sway = Math.sin(t * 1.15) * 3.5 * scale;
+        const breathe = Math.sin(t * 2.1) * 1.5 * scale;
+        const footY = sy - 2 * scale;
+        const px = sx + sway * 0.4;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(34, 41, 48, 0.96)';
+        setWireStyle(0.92, 1.35);
+
+        const headX = px + sway * 0.35;
+        const headY = footY - 114 * scale - breathe;
+        ctx.beginPath();
+        ctx.ellipse(headX, headY, 8.5 * scale, 10.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(headX - 4 * scale, headY + 10 * scale);
+        ctx.lineTo(px - 18 * scale, footY - 94 * scale - breathe);
+        ctx.lineTo(px - 36 * scale, footY - 76 * scale - breathe * 0.5);
+        ctx.lineTo(px - 44 * scale, footY - 82 * scale + Math.sin(t * 1.4) * 3 * scale);
+        ctx.lineTo(px - 41 * scale, footY - 75 * scale + Math.sin(t * 1.4) * 3 * scale);
+        ctx.lineTo(px - 29 * scale, footY - 68 * scale);
+        ctx.lineTo(px - 14 * scale, footY - 82 * scale);
+        ctx.lineTo(px - 12 * scale, footY - 52 * scale);
+        ctx.lineTo(px - 14 * scale, footY);
+        ctx.lineTo(px - 5 * scale, footY);
+        ctx.lineTo(px, footY - 46 * scale);
+        ctx.lineTo(px + 5 * scale, footY);
+        ctx.lineTo(px + 14 * scale, footY);
+        ctx.lineTo(px + 12 * scale, footY - 52 * scale);
+        ctx.lineTo(px + 14 * scale, footY - 82 * scale);
+        ctx.lineTo(px + 29 * scale, footY - 68 * scale);
+        ctx.lineTo(px + 41 * scale, footY - 75 * scale - Math.sin(t * 1.4) * 3 * scale);
+        ctx.lineTo(px + 44 * scale, footY - 82 * scale - Math.sin(t * 1.4) * 3 * scale);
+        ctx.lineTo(px + 36 * scale, footY - 76 * scale - breathe * 0.5);
+        ctx.lineTo(px + 18 * scale, footY - 94 * scale - breathe);
+        ctx.lineTo(headX + 4 * scale, headY + 10 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const markers = [
+          [headX - 4 * scale, headY - 6 * scale],
+          [headX + 4 * scale, headY - 6 * scale],
+          [px, footY - 93 * scale - breathe],
+          [px - 16 * scale, footY - 92 * scale - breathe],
+          [px + 16 * scale, footY - 92 * scale - breathe],
+          [px - 33 * scale, footY - 73 * scale],
+          [px + 33 * scale, footY - 73 * scale],
+          [px - 42 * scale, footY - 79 * scale + Math.sin(t * 1.4) * 3 * scale],
+          [px + 42 * scale, footY - 79 * scale - Math.sin(t * 1.4) * 3 * scale],
+          [px - 7 * scale, footY - 66 * scale],
+          [px + 7 * scale, footY - 66 * scale],
+          [px - 10 * scale, footY - 48 * scale],
+          [px + 10 * scale, footY - 48 * scale],
+          [px - 10 * scale, footY - 24 * scale],
+          [px + 10 * scale, footY - 24 * scale],
+          [px - 10 * scale, footY - 3 * scale],
+          [px + 10 * scale, footY - 3 * scale]
+        ];
+
+        markers.forEach(([mx, my], i) => {
+          const glow = 0.65 + 0.35 * Math.sin(t * stageParams.pulseSpeed * 1.8 + i * 0.7);
+          ctx.fillStyle = `rgba(255, 255, 255, ${glow})`;
+          ctx.shadowColor = 'rgba(235, 248, 255, 0.95)';
+          ctx.shadowBlur = 7 * scale;
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.0 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      // Layer 4: Foreground Left-Side Control Console Desk
+      function drawControlConsole(cx, stageY, scale, px, py, t) {
+        const deskX = cx - 265 * scale + px * 46 * scale;
+        const deskY = stageY + 28 * scale + py * 20 * scale;
+        const deskW = 158 * scale;
+        const deskH = 66 * scale;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(38, 46, 54, 0.96)';
+        setWireStyle(0.76, 1.15);
+        ctx.fillRect(deskX - 54 * scale, deskY + 22 * scale, 42 * scale, 44 * scale);
+        ctx.strokeRect(deskX - 54 * scale, deskY + 22 * scale, 42 * scale, 44 * scale);
+
+        ctx.fillStyle = 'rgba(40, 48, 56, 0.97)';
+        ctx.fillRect(deskX, deskY + 14 * scale, deskW, deskH);
+        setWireStyle(0.88, 1.35);
+        ctx.strokeRect(deskX, deskY + 14 * scale, deskW, deskH);
+
+        ctx.beginPath();
+        ctx.moveTo(deskX - 10 * scale, deskY + 14 * scale);
+        ctx.lineTo(deskX + 8 * scale, deskY - 12 * scale);
+        ctx.lineTo(deskX + deskW + 10 * scale, deskY - 8 * scale);
+        ctx.lineTo(deskX + deskW, deskY + 18 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        setWireStyle(0.45, 0.85);
+        for (let row = 0; row < 3; row++) {
+          ctx.beginPath();
+          ctx.moveTo(deskX + 4 * scale, deskY - 4 * scale + row * 6 * scale);
+          ctx.lineTo(deskX + 74 * scale, deskY - 2 * scale + row * 6 * scale);
+          ctx.stroke();
+        }
+        setWireStyle(0.8, 1.1);
+        ctx.beginPath();
+        ctx.moveTo(deskX + 128 * scale, deskY + 6 * scale);
+        ctx.lineTo(deskX + 128 * scale + Math.sin(t * 1.4) * 3 * scale, deskY - 5 * scale);
+        ctx.stroke();
+
+        const monW = 70 * scale;
+        const monH = 44 * scale;
+        const monY = deskY - 54 * scale;
+        [0, 1].forEach((m) => {
+          const mx = deskX + 10 * scale + m * (monW + 6 * scale);
+          ctx.fillStyle = 'rgba(34, 41, 49, 0.96)';
+          ctx.fillRect(mx, monY, monW, monH);
+          setWireStyle(0.86, 1.25);
+          ctx.strokeRect(mx, monY, monW, monH);
+
+          setWireStyle(0.55, 0.9);
+          for (let b = 0; b < 4; b++) {
+            const bw = (18 + Math.abs(Math.sin(t * 2.1 + b * 1.2 + m)) * 34) * scale;
+            ctx.beginPath();
+            ctx.moveTo(mx + 8 * scale, monY + (11 + b * 8) * scale);
+            ctx.lineTo(mx + 8 * scale + bw, monY + (11 + b * 8) * scale);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+
+      // Layer 5: Foreground Right-Side Camera Jib / Crane
+      function drawCameraJib(cx, stageY, scale, px, py, t) {
+        const baseX = cx + 278 * scale + px * 62 * scale;
+        const baseY = stageY + 76 * scale + py * 26 * scale;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(38, 46, 54, 0.97)';
+        setWireStyle(0.86, 1.3);
+        ctx.beginPath();
+        ctx.moveTo(baseX - 64 * scale, baseY + 12 * scale);
+        ctx.lineTo(baseX + 48 * scale, baseY + 26 * scale);
+        ctx.lineTo(baseX + 76 * scale, baseY + 10 * scale);
+        ctx.lineTo(baseX - 34 * scale, baseY - 2 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        [
+          [baseX - 54 * scale, baseY + 18 * scale],
+          [baseX + 12 * scale, baseY + 34 * scale],
+          [baseX + 68 * scale, baseY + 18 * scale]
+        ].forEach(([wx, wy]) => {
+          ctx.fillStyle = 'rgba(32, 39, 46, 0.98)';
+          ctx.beginPath();
+          ctx.arc(wx, wy, 11 * scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(wx, wy, 4 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = 'rgba(42, 50, 58, 0.97)';
+        ctx.fillRect(baseX - 18 * scale, baseY - 76 * scale, 36 * scale, 82 * scale);
+        ctx.strokeRect(baseX - 18 * scale, baseY - 76 * scale, 36 * scale, 82 * scale);
+
+        const pivotX = baseX;
+        const pivotY = baseY - 76 * scale;
+
+        const boomAngle = -0.52 + Math.sin(t * 0.72) * 0.075 + stageParams.jibPitchOffset;
+        const boomBackLen = 84 * scale;
+        const boomFrontLen = 215 * scale;
+
+        const backX = pivotX + Math.cos(boomAngle) * boomBackLen;
+        const backY = pivotY - Math.sin(boomAngle) * boomBackLen;
+        const frontX = pivotX - Math.cos(boomAngle) * boomFrontLen;
+        const frontY = pivotY + Math.sin(boomAngle) * boomFrontLen;
+
+        const nx = -Math.sin(boomAngle) * 8 * scale;
+        const ny = -Math.cos(boomAngle) * 8 * scale;
+        ctx.fillStyle = 'rgba(44, 53, 62, 0.98)';
+        setWireStyle(0.92, 1.4);
+        ctx.beginPath();
+        ctx.moveTo(backX + nx, backY + ny);
+        ctx.lineTo(frontX + nx * 0.6, frontY + ny * 0.6);
+        ctx.lineTo(frontX - nx * 0.6, frontY - ny * 0.6);
+        ctx.lineTo(backX - nx, backY - ny);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(36, 44, 52, 0.98)';
+        ctx.fillRect(backX - 14 * scale, backY - 12 * scale, 32 * scale, 34 * scale);
+        ctx.strokeRect(backX - 14 * scale, backY - 12 * scale, 32 * scale, 34 * scale);
+
+        const camX = frontX;
+        const camY = frontY + 24 * scale;
+        setWireStyle(0.88, 1.25);
+        ctx.beginPath();
+        ctx.moveTo(frontX, frontY);
+        ctx.lineTo(camX, camY - 10 * scale);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(36, 44, 52, 0.98)';
+        ctx.fillRect(camX - 18 * scale, camY - 10 * scale, 30 * scale, 18 * scale);
+        ctx.strokeRect(camX - 18 * scale, camY - 10 * scale, 30 * scale, 18 * scale);
+        ctx.fillRect(camX - 28 * scale, camY - 8 * scale, 10 * scale, 14 * scale);
+        ctx.strokeRect(camX - 28 * scale, camY - 8 * scale, 10 * scale, 14 * scale);
+
+        ctx.fillStyle = `rgba(240, 248, 255, ${0.55 + 0.45 * Math.sin(t * 4)})`;
+        ctx.beginPath();
+        ctx.arc(camX + 6 * scale, camY - 4 * scale, 2.1 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 9. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+      let gridScroll = 0;
+
+      function animate(now) {
+        const dtMs = Math.min(60, Math.max(0, now - lastTime));
+        const dtSec = dtMs / 1000;
+        lastTime = now;
+        const elapsedSec = now / 1000;
+
+        // 1. Automated 5-second group cycling & progress bar fill
+        if (autoCycleEnabled) {
+          cycleElapsedMs += dtMs;
+          const progressPct = Math.min(100, (cycleElapsedMs / CYCLE_DURATION_MS) * 100);
+          progressFills[activeIndex].style.width = `${progressPct.toFixed(2)}%`;
+
+          if (cycleElapsedMs >= CYCLE_DURATION_MS) {
+            selectPerformance(activeIndex + 1);
+          }
+        }
+
+        // 2. Smoothly interpolate stage scene crossfade & kinetics
+        const activePerf = PERFORMANCES[activeIndex];
+        const blendRate = Math.min(1, dtSec * 3.8);
+        stageParams.cosmicBlend = lerp(stageParams.cosmicBlend, activePerf.targets.cosmic, blendRate);
+        stageParams.maddyBlend = lerp(stageParams.maddyBlend, activePerf.targets.maddy, blendRate);
+        stageParams.oneRemainsBlend = lerp(stageParams.oneRemainsBlend, activePerf.targets.oneRemains, blendRate);
+        stageParams.jibPitchOffset = lerp(stageParams.jibPitchOffset, activePerf.jibPitchOffset, blendRate);
+        stageParams.pulseSpeed = lerp(stageParams.pulseSpeed, activePerf.pulseSpeed, blendRate);
+
+        gridScroll += dtSec * 0.45;
+
+        // 3. Continuous multi-harmonic ambient camera drift blended with cursor parallax
+        const idleMs = now - pointer.lastMoveTime;
+        const mouseWeight = pointer.lastMoveTime === 0
+          ? 0
+          : Math.max(0, 1 - Math.max(0, idleMs - 1500) / 2000);
+
+        const ambientX = Math.sin(elapsedSec * 0.58) * 0.76 + Math.sin(elapsedSec * 0.27) * 0.28;
+        const ambientY = Math.cos(elapsedSec * 0.44) * 0.52 + Math.sin(elapsedSec * 0.21) * 0.2;
+
+        const desiredX = lerp(ambientX, pointer.targetX * 0.85 + ambientX * 0.35, mouseWeight);
+        const desiredY = lerp(ambientY, pointer.targetY * 0.75 + ambientY * 0.35, mouseWeight);
+
+        pointer.currentX = lerp(pointer.currentX, desiredX, Math.min(1, dtSec * 3.2));
+        pointer.currentY = lerp(pointer.currentY, desiredY, Math.min(1, dtSec * 3.2));
+
+        const ambientZoom = 1 + Math.sin(elapsedSec * 0.38) * 0.022;
+
+        const camX = (pointer.currentX * 1.85).toFixed(2);
+        const camY = (1.65 - pointer.currentY * 0.45).toFixed(2);
+        const camZ = (4.2 - (ambientZoom - 1) * 8.5).toFixed(2);
+        hudCamCoords.textContent = `CAM: X ${camX} / Y ${camY} / Z ${camZ}`;
+
+        // 4. Clear & Draw Virtual Production Stage
+        ctx.clearRect(0, 0, width, height);
+
+        const scale = Math.min(width / 960, height / 500) * ambientZoom;
+        const cx = width * 0.5;
+        const cy = height * 0.52;
+        const stageY = cy + 92 * scale;
+
+        drawLEDVolumeAndTruss(cx, cy, scale, pointer.currentX, pointer.currentY, elapsedSec, gridScroll);
+        drawStudioAtmosphere(cx, cy, scale, pointer.currentX, pointer.currentY, elapsedSec);
+        const { sx, sy } = drawTurntableStage(cx, stageY, scale, pointer.currentX, pointer.currentY, elapsedSec);
+        drawMocapPerformer(sx, sy, scale, elapsedSec);
+        drawControlConsole(cx, stageY, scale, pointer.currentX, pointer.currentY, elapsedSec);
+        drawCameraJib(cx, stageY, scale, pointer.currentX, pointer.currentY, elapsedSec);
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        selectPerformance(0);
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
